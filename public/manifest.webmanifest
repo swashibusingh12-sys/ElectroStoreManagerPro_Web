@@ -1,0 +1,9 @@
+{
+  "name": "ElectroStore Manager Pro",
+  "short_name": "ElectroStore",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": []
+}
