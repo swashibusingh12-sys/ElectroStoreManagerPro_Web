@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import Auth from "./Auth";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
+import Products from "./Products";
 import {
   Activity, Bell, Box, BriefcaseBusiness, ChevronDown, Cloud,
   CreditCard, LayoutDashboard, Menu, Package, Search, Settings,
@@ -107,6 +107,7 @@ export default function App() {
   }
 
   const isDashboard = active === "Dashboard";
+  const isProducts = active === "Products";
   const userName =
     session.user.user_metadata?.full_name ||
     session.user.email?.split("@")[0] ||
@@ -171,21 +172,21 @@ export default function App() {
           <div>
             <div className="eyebrow">STORE MANAGEMENT WORKSPACE</div>
             <h1>{isDashboard ? `Good day, ${userName}` : active}</h1>
-            <p>{isDashboard ? "Here's an overview of your store." : `${active} workspace · Setup preview`}</p>
+            <p>{isDashboard ? "Here's an overview of your store." : `${active} workspace`}</p>
           </div>
           <button className="primary-btn" onClick={() => setActive("Shop Settings")}>
             <Plus size={17}/> Set up your shop
           </button>
         </div>
 
-        <div className="stats-grid">
+        {!isProducts && <div className="stats-grid">
           {stats.map(({label,value,note,icon:Icon}) => <div className="stat-card" key={label}>
             <div className="stat-top"><span>{label}</span><div className="stat-icon"><Icon size={18}/></div></div>
             <strong>{value}</strong><small>{note}</small>
           </div>)}
-        </div>
+        </div>}
 
-        {isDashboard ? <>
+        {isProducts ? <Products /> : isDashboard ? <>
           <div className="content-grid">
             <section className="panel sales-panel">
               <div className="panel-head">
