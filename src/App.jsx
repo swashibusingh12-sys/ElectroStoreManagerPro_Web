@@ -9,6 +9,17 @@ import {
   WifiOff, Smartphone, Monitor, ShieldCheck, Plus, Download, Store
 } from "lucide-react";
 
+const modules = import.meta.glob("./modules/*.jsx", { eager: true });
+const fileFor = {
+  "Dashboard": "Dashboard",
+  "Billing": "Billing",
+  "Sales": "Sales",
+  "Purchases": "Purchases",
+  "Customers & Suppliers": "Customers",
+  "Expenses & Returns": "Expenses",
+  "Reports": "Reports"
+};
+
 const nav = [
   { group: "WORKSPACE", items: [
     ["Dashboard", LayoutDashboard], ["Products", Package],
@@ -43,16 +54,13 @@ export default function App() {
       setChecking(false);
       return;
     }
-
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setChecking(false);
     });
-
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, newSession) => setSession(newSession)
     );
-
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -63,11 +71,9 @@ export default function App() {
     };
     const onlineHandler = () => setOnline(true);
     const offlineHandler = () => setOnline(false);
-
     window.addEventListener("beforeinstallprompt", installHandler);
     window.addEventListener("online", onlineHandler);
     window.addEventListener("offline", offlineHandler);
-
     return () => {
       window.removeEventListener("beforeinstallprompt", installHandler);
       window.removeEventListener("online", onlineHandler);
@@ -107,7 +113,9 @@ export default function App() {
   }
 
   const isDashboard = active === "Dashboard";
-  const isProducts = active === "Products";
+  const Mod = active === "Products"
+    ? Products
+    : modules[`./modules/${fileFor[active]}.jsx`]?.default;
   const userName =
     session.user.user_metadata?.full_name ||
     session.user.email?.split("@")[0] ||
@@ -179,14 +187,14 @@ export default function App() {
           </button>
         </div>
 
-        {!isProducts && <div className="stats-grid">
+        {!Mod && <div className="stats-grid">
           {stats.map(({label,value,note,icon:Icon}) => <div className="stat-card" key={label}>
             <div className="stat-top"><span>{label}</span><div className="stat-icon"><Icon size={18}/></div></div>
             <strong>{value}</strong><small>{note}</small>
           </div>)}
         </div>}
 
-        {isProducts ? <Products /> : isDashboard ? <>
+        {Mod ? <Mod /> : isDashboard ? <>
           <div className="content-grid">
             <section className="panel sales-panel">
               <div className="panel-head">
