@@ -107,3 +107,8 @@ export default function Products() {
               {items.length === 0 && <tr><td colSpan="7">Abhi koi product nahi hai.</td></tr>}
             </tbody>
           </table>
+        </div>
+      )}
+    </div>
+  );
+}
