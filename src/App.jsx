@@ -17,7 +17,10 @@ const fileFor = {
   "Purchases": "Purchases",
   "Customers & Suppliers": "Customers",
   "Expenses & Returns": "Expenses",
-  "Reports": "Reports"
+  "Reports": "Reports",
+  "User Management": "Users",
+  "Shop Settings": "ShopSettings",
+  "AI Assistant": "Assistant"
 };
 
 const nav = [
@@ -116,10 +119,13 @@ export default function App() {
   const Mod = active === "Products"
     ? Products
     : modules[`./modules/${fileFor[active]}.jsx`]?.default;
+  const meta = session.user.user_metadata || {};
   const userName =
-    session.user.user_metadata?.full_name ||
+    meta.full_name ||
     session.user.email?.split("@")[0] ||
     "User";
+  const shopName = meta.shop_name || "My Store";
+  const shopNote = meta.city || "Demo workspace";
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
@@ -130,8 +136,8 @@ export default function App() {
       </div>
 
       <div className="shop-switch">
-        <div className="shop-avatar">ES</div>
-        <div><b>My Store</b><small>Demo workspace</small></div>
+        <div className="shop-avatar">{shopName.slice(0, 2).toUpperCase()}</div>
+        <div><b>{shopName}</b><small>{shopNote}</small></div>
         <ChevronDown size={16}/>
       </div>
 
@@ -194,42 +200,7 @@ export default function App() {
           </div>)}
         </div>}
 
-        {Mod ? <Mod /> : isDashboard ? <>
-          <div className="content-grid">
-            <section className="panel sales-panel">
-              <div className="panel-head">
-                <div><h2>Sales overview</h2><p>Sales performance will appear after cloud setup.</p></div>
-                <button className="period-btn">Last 7 days <ChevronDown size={14}/></button>
-              </div>
-              <div className="empty-chart">
-                <div className="chart-icon"><BarChart3 size={28}/></div>
-                <b>No sales data yet</b>
-                <span>Connect your store and start recording sales.</span>
-              </div>
-            </section>
-            <section className="panel setup-panel">
-              <div className="panel-head"><div><h2>Getting started</h2><p>Complete these setup steps</p></div><span className="step-count">0/4</span></div>
-              {[
-                ["Create your cloud project","Set up Supabase database",Cloud],
-                ["Configure your store","Add name, address and GST details",Store],
-                ["Invite your team","Create Manager and Employee logins",Users],
-                ["Add your products","Start building your inventory",Package]
-              ].map(([title,desc,Icon],i)=><div className="setup-step" key={title}>
-                <div className="step-icon"><Icon size={17}/></div>
-                <div><b>{title}</b><small>{desc}</small></div>
-                <span>{i+1}</span>
-              </div>)}
-            </section>
-          </div>
-          <section className="platform-panel">
-            <div><h2>Use ElectroStore anywhere</h2><p>One workspace designed for desktop, tablet and mobile.</p></div>
-            <div className="platforms">
-              <span><Monitor size={18}/> Desktop</span>
-              <span><Smartphone size={18}/> Mobile</span>
-              <span><Cloud size={18}/> Cloud sync</span>
-            </div>
-          </section>
-        </> : <section className="panel module-panel">
+        {Mod ? <Mod /> : <section className="panel module-panel">
           <div className="module-icon"><BriefcaseBusiness size={25}/></div>
           <h2>{active}</h2>
           <p>This module is included in the project navigation. Its live data, forms, permissions and cloud operations will be implemented in the next development stages.</p>
